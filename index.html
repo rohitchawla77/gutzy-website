@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gutzy — Your Gut's New Best Friend</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      /* Flavour palette */
+      --cola:       #c0392b;
+      --cola-dark:  #4a0000;
+      --cola-mid:   #8b1a1a;
+      --cola-gold:  #ffd700;
+      --lemon:      #3dff6e;
+      --lemon-yel:  #ffd60a;
+      --lemon-mid:  #aaff00;
+      --orange:     #ff6b2b;
+      --orange-amb: #ff9500;
+      --orange-gold:#ffd60a;
+      /* UI */
+      --dark:  #080808;
+      --dark2: #111111;
+      --dark3: #181818;
+      --white: #ffffff;
+      --light: #f7f7f2;
+      --gray:  #888888;
+      --border:#e8e8e2;
+      --fn-d: 'Bebas Neue', sans-serif;
+      --fn-b: 'Inter', sans-serif;
+    }
+    html{scroll-behavior:smooth}
+    body{background:var(--dark);color:var(--white);font-family:var(--fn-b);overflow-x:hidden}
+    a{color:inherit;text-decoration:none}
+    img{display:block;max-width:100%}
+    button{cursor:pointer;border:none;outline:none;font-family:var(--fn-b)}
+
+    /* ───────────────────────────────────────────
+       GLOBAL BUBBLE SYSTEM
+    ─────────────────────────────────────────── */
+    .bubbles{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+    .bub{
+      position:absolute;bottom:-80px;border-radius:50%;
+      background:rgba(255,255,255,0.07);
+      border:1.5px solid rgba(255,255,255,0.12);
+      animation:bub-rise linear infinite;
+    }
+    /* colour tints */
+    .bub.cola-tint  {background:rgba(192,57,43,0.15); border-color:rgba(192,57,43,0.25)}
+    .bub.lemon-tint {background:rgba(61,255,110,0.12); border-color:rgba(61,255,110,0.25)}
+    .bub.orange-tint{background:rgba(255,107,43,0.15); border-color:rgba(255,107,43,0.25)}
+    .bub.gold-tint  {background:rgba(255,214,10,0.12); border-color:rgba(255,214,10,0.25)}
+    @keyframes bub-rise{
+      0%  {transform:translateY(0)   translateX(0)   scale(1);   opacity:0}
+      10% {opacity:.7}
+      90% {opacity:.4}
+      100%{transform:translateY(-110vh) translateX(var(--sway)) scale(.6);opacity:0}
+    }
+    @keyframes bub-sway{
+      0%,100%{transform:translateX(0)}
+      50%    {transform:translateX(var(--sway,14px))}
+    }
+
+    /* ── OTHER ANIMATIONS ───────────────────── */
+    @keyframes float-a{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-22px) rotate(2deg)}}
+    @keyframes float-b{0%,100%{transform:translateY(0) rotate(3deg)} 50%{transform:translateY(-14px) rotate(-3deg)}}
+    @keyframes float-c{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+    @keyframes blob-morph{
+      0%,100%{border-radius:60% 40% 30% 70%/60% 30% 70% 40%}
+      33%    {border-radius:30% 60% 70% 40%/50% 60% 30% 60%}
+      66%    {border-radius:50% 30% 60% 40%/30% 70% 40% 60%}
+    }
+    @keyframes ticker-scroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+    @keyframes pulse-dot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.6);opacity:.5}}
+    @keyframes can-float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-24px) rotate(1deg)}}
+    @keyframes glow-pulse{0%,100%{opacity:.6;transform:translate(-50%,-50%) scale(1)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}}
+    @keyframes badge-f1{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+    @keyframes badge-f2{0%,100%{transform:translateY(0)}50%{transform:translateY(10px)}}
+    @keyframes spin-ring{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+
+    .reveal  {opacity:0;transform:translateY(44px);transition:opacity .75s cubic-bezier(.22,1,.36,1),transform .75s cubic-bezier(.22,1,.36,1)}
+    .reveal.visible  {opacity:1;transform:translateY(0)}
+    .reveal-l{opacity:0;transform:translateX(-56px);transition:opacity .75s cubic-bezier(.22,1,.36,1),transform .75s cubic-bezier(.22,1,.36,1)}
+    .reveal-l.visible{opacity:1;transform:translateX(0)}
+    .reveal-r{opacity:0;transform:translateX(56px); transition:opacity .75s cubic-bezier(.22,1,.36,1),transform .75s cubic-bezier(.22,1,.36,1)}
+    .reveal-r.visible{opacity:1;transform:translateX(0)}
+
+    /* ── SCROLL PROGRESS ─────────────────────── */
+    #sbar{position:fixed;top:0;left:0;height:4px;z-index:9999;
+      background:linear-gradient(90deg,var(--cola),var(--orange),var(--lemon-yel),var(--lemon));
+      transition:width .1s linear}
+
+    /* ── TOAST ──────────────────────────────── */
+    #toast{position:fixed;bottom:2rem;right:2rem;background:var(--dark2);color:#fff;
+      border:2px solid var(--lemon);border-radius:16px;padding:14px 22px;
+      font-size:.9rem;font-weight:600;z-index:9999;opacity:0;
+      transform:translateY(60px);transition:transform .4s cubic-bezier(.22,1,.36,1),opacity .4s;
+      display:flex;align-items:center;gap:10px}
+    #toast.show{opacity:1;transform:translateY(0)}
+
+    /* ── MOBILE MENU ────────────────────────── */
+    #mob{display:none;position:fixed;inset:0;background:#080808;z-index:9998;
+      flex-direction:column;align-items:center;justify-content:center;gap:2.5rem}
+    #mob.open{display:flex}
+    #mob a{font-family:var(--fn-d);font-size:2.8rem;color:#fff;letter-spacing:.06em}
+    #mob .cx{position:absolute;top:1.5rem;right:5vw;font-size:2rem;background:none;color:#fff}
+
+    /* ══════════════════════════════════════════
+       1. TICKER
+    ══════════════════════════════════════════ */
+    #ticker{
+      background:linear-gradient(90deg,var(--cola-dark),var(--cola-mid),var(--orange),var(--orange-amb),var(--lemon-yel),var(--lemon),var(--orange-amb),var(--cola-mid),var(--cola-dark));
+      background-size:400% 100%;
+      animation:ticker-bg 8s ease infinite;
+      padding:11px 0;overflow:hidden;white-space:nowrap;position:relative;z-index:200;
+    }
+    @keyframes ticker-bg{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+    .tt{display:inline-flex;animation:ticker-scroll 18s linear infinite}
+    .tt span{font-family:var(--fn-d);font-size:1.05rem;letter-spacing:.1em;padding:0 1.8rem;color:#fff}
+    .tt .bull{opacity:.5;color:#fff}
+
+    /* ══════════════════════════════════════════
+       2. NAV
+    ══════════════════════════════════════════ */
+    nav{
+      position:sticky;top:0;z-index:100;padding:0 5vw;height:68px;
+      display:flex;align-items:center;justify-content:space-between;
+      background:rgba(8,8,8,.88);backdrop-filter:blur(20px);
+      border-bottom:1px solid rgba(255,255,255,.07);
+    }
+    .nav-logo{font-family:var(--fn-d);font-size:2.1rem;letter-spacing:.06em;
+      background:linear-gradient(135deg,var(--lemon),var(--lemon-yel));
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .nav-links{display:flex;gap:2rem;list-style:none}
+    .nav-links a{font-size:.87rem;font-weight:600;color:rgba(255,255,255,.65);transition:color .2s}
+    .nav-links a:hover{color:#fff}
+    .nav-cta{background:linear-gradient(135deg,var(--orange),var(--orange-amb));color:#fff;
+      font-size:.87rem;font-weight:800;padding:10px 24px;border-radius:100px;
+      letter-spacing:.04em;transition:transform .2s,box-shadow .2s}
+    .nav-cta:hover{transform:scale(1.05);box-shadow:0 6px 22px rgba(255,107,43,.4)}
+    .hbg{display:none;flex-direction:column;gap:5px;padding:6px;background:none}
+    .hbg span{display:block;width:24px;height:2px;background:#fff;border-radius:2px}
+
+    /* ══════════════════════════════════════════
+       3. HERO  — full-bleed cinematic
+    ══════════════════════════════════════════ */
+    #hero{
+      min-height:100vh;
+      position:relative;overflow:hidden;
+      display:flex;align-items:center;
+      padding:0;
+      /* hero banner as full-bleed background */
+      background-image:url('hero%20banner.png');
+      background-size:cover;
+      background-position:center center;
+      background-repeat:no-repeat;
+    }
+    /* Semi-transparent overlay: image bleeds through behind the text */
+    #hero::before{
+      content:'';
+      position:absolute;inset:0;
+      background:
+        linear-gradient(
+          to right,
+          rgba(0,0,0,.55)  0%,
+          rgba(0,0,0,.40) 25%,
+          rgba(0,0,0,.18) 55%,
+          rgba(0,0,0,.05) 80%,
+          rgba(0,0,0,0)   100%
+        ),
+        linear-gradient(
+          to bottom,
+          rgba(0,0,0,.2) 0%,
+          transparent   15%,
+          transparent   80%,
+          rgba(0,0,0,.35) 100%
+        );
+      pointer-events:none;
+      z-index:1;
+    }
+    /* Bubbles float above everything */
+    #hero .bubbles{z-index:3}
+    /* hero content container */
+    .hero-content{
+      position:relative;z-index:2;
+      max-width:600px;
+      padding:8rem 5vw 6rem;
+    }
+    /* eyebrow */
+    .eyebrow{display:inline-flex;align-items:center;gap:8px;
+      background:rgba(255,107,43,.25);border:2px solid rgba(255,107,43,.8);
+      border-radius:100px;padding:7px 20px;
+      font-size:.73rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+      color:#ffb347;margin-bottom:1.8rem;
+      text-shadow:2px 2px 8px rgba(0,0,0,.8);
+      box-shadow:0 0 16px rgba(255,107,43,.3)}
+    .eyebrow::before{content:'';width:7px;height:7px;background:#ffb347;border-radius:50%;animation:pulse-dot 1.5s ease-in-out infinite}
+    /* title */
+    .hero-title{
+      font-family:var(--fn-d);
+      font-size:clamp(5.5rem,12vw,11rem);
+      line-height:.86;letter-spacing:.02em;color:#fff;
+      margin-bottom:1.2rem;
+      text-shadow:2px 2px 8px rgba(0,0,0,.8),0 0 40px rgba(0,0,0,.6);
+    }
+    .hero-title .acc{color:#39FF14;-webkit-text-fill-color:#39FF14;filter:drop-shadow(2px 2px 6px rgba(0,0,0,.7))}
+    .hero-tagline{font-family:var(--fn-d);font-size:clamp(1.4rem,2.6vw,2.1rem);letter-spacing:.04em;color:#FF6B00;margin-bottom:1rem;text-shadow:2px 2px 8px rgba(0,0,0,.8)}
+    .hero-sub{font-size:1rem;line-height:1.75;color:#ffffff;max-width:400px;margin-bottom:2.8rem;text-shadow:2px 2px 8px rgba(0,0,0,.8)}
+    .hero-btns{display:flex;gap:1rem;flex-wrap:wrap}
+    .btn-grad{background:linear-gradient(135deg,var(--cola),var(--orange),var(--orange-amb));color:#fff;
+      font-size:.95rem;font-weight:800;letter-spacing:.04em;padding:16px 36px;border-radius:100px;
+      transition:transform .2s,box-shadow .2s}
+    .btn-grad:hover{transform:scale(1.05) translateY(-2px);box-shadow:0 10px 36px rgba(255,107,43,.45)}
+    .btn-ghost{background:rgba(255,255,255,.08);backdrop-filter:blur(8px);color:#fff;font-size:.95rem;font-weight:700;
+      letter-spacing:.04em;padding:15px 36px;border-radius:100px;border:2px solid rgba(255,255,255,.25);
+      transition:border-color .2s,background .2s}
+    .btn-ghost:hover{border-color:rgba(255,255,255,.6);background:rgba(255,255,255,.14)}
+    /* hero stats */
+    .hero-stats{
+      display:flex;gap:2.5rem;margin-top:3.5rem;flex-wrap:wrap;
+      padding-top:2.5rem;
+      border-top:1px solid rgba(255,255,255,.1);
+    }
+    .stat-num{font-family:var(--fn-d);font-size:2.6rem;color:var(--lemon);line-height:1;text-shadow:2px 2px 8px rgba(0,0,0,.8),0 0 24px rgba(61,255,110,.3)}
+    .stat-lbl{font-size:.7rem;color:#F0E6D3;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-top:5px;text-shadow:2px 2px 8px rgba(0,0,0,.8)}
+
+    /* ══════════════════════════════════════════
+       4. FLAVOURS
+    ══════════════════════════════════════════ */
+    #flavours{padding:3rem 5vw 3.5rem;background:var(--light);position:relative;overflow:hidden}
+    #flavours::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle,rgba(0,0,0,.05) 1px,transparent 1px);background-size:26px 26px;pointer-events:none}
+    /* deco circles */
+    .fld{position:absolute;border-radius:50%;pointer-events:none;filter:blur(2px)}
+    .fld1{width:260px;height:260px;background:rgba(255,214,10,.18);top:-60px;right:6%;animation:float-c 7s ease-in-out infinite}
+    .fld2{width:160px;height:160px;background:rgba(192,57,43,.15);bottom:-40px;left:4%;animation:float-b 9s ease-in-out infinite}
+    .fld3{width:90px; height:90px; background:rgba(61,255,110,.18);top:45%;left:1%;animation:float-a 6s ease-in-out infinite}
+    /* squiggle */
+    .fl-squig{position:absolute;top:2rem;left:50%;transform:translateX(-50%);opacity:.07;pointer-events:none}
+
+    .sec-hd{text-align:center;margin-bottom:2rem;position:relative;z-index:1}
+    .sec-label{font-size:.72rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--gray);margin-bottom:.8rem}
+    .sec-title{font-family:var(--fn-d);font-size:clamp(2.8rem,6.5vw,5.2rem);letter-spacing:.03em;line-height:1;color:var(--dark)}
+    .sec-title.white{color:#fff}
+
+    .fl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;position:relative;z-index:1}
+
+    /* ── Card shell: full-bleed gradient, no white ── */
+    .fl-card{
+      border-radius:20px;
+      padding:0;
+      border:none;
+      display:flex;flex-direction:column;align-items:stretch;
+      transition:transform .4s cubic-bezier(.22,1,.36,1),box-shadow .4s;
+      position:relative;overflow:hidden;
+    }
+    /* Flavour-specific gradients — transparent PNG pixels will show these */
+    .fl-card.cola-c {
+      background:linear-gradient(170deg,#1a0000 0%,#6b0000 35%,#c0392b 70%,#9b1a1a 100%);
+      box-shadow:0 20px 55px rgba(74,0,0,.45);
+    }
+    .fl-card.lemon-c{
+      background:linear-gradient(170deg,#064d16 0%,#1a8a38 35%,#3dff6e 72%,#aaff00 100%);
+      box-shadow:0 20px 55px rgba(6,77,22,.4);
+    }
+    .fl-card.ora-c  {
+      background:linear-gradient(170deg,#4a1000 0%,#cc3d00 35%,#ff6b2b 70%,#ff9500 100%);
+      box-shadow:0 20px 55px rgba(74,16,0,.45);
+    }
+    .fl-card:hover{transform:translateY(-14px)}
+    .fl-card.cola-c:hover {box-shadow:0 36px 80px rgba(192,57,43,.55)}
+    .fl-card.lemon-c:hover{box-shadow:0 36px 80px rgba(61,255,110,.35)}
+    .fl-card.ora-c:hover  {box-shadow:0 36px 80px rgba(255,107,43,.55)}
+
+    /* Subtle radial highlight at top (simulates studio lighting on can) */
+    .fl-card::before{
+      content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+      width:70%;height:60%;
+      background:radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.14) 0%, transparent 70%);
+      pointer-events:none;z-index:0;
+    }
+
+    /* ── Can image zone ── */
+    .fl-can{
+      display:flex;align-items:flex-end;justify-content:center;
+      height:420px;
+      padding:1rem 0 0;
+      animation:float-c 4s ease-in-out infinite;
+      position:relative;z-index:1;flex-shrink:0;
+    }
+    .fl-can img{
+      height:400px;
+      width:auto;
+      max-width:95%;
+      object-fit:contain;
+      filter:drop-shadow(0 24px 48px rgba(0,0,0,.55));
+      transition:transform .45s cubic-bezier(.22,1,.36,1),filter .45s;
+      display:block;
+    }
+    .fl-card:hover .fl-can img{
+      transform:scale(1.07) translateY(-12px);
+      filter:drop-shadow(0 36px 64px rgba(0,0,0,.7));
+    }
+    .fl-card:nth-child(2) .fl-can{animation-delay:.6s}
+    .fl-card:nth-child(3) .fl-can{animation-delay:1.2s}
+
+    /* ── Info area (below the can) ── */
+    .fl-info{
+      padding:1rem 1.4rem 1.4rem;
+      position:relative;z-index:1;
+      display:flex;flex-direction:column;align-items:center;
+      /* Slight darkening at bottom for readability */
+      background:linear-gradient(to bottom,rgba(0,0,0,0) 0%,rgba(0,0,0,.25) 100%);
+    }
+    .fl-name{font-family:var(--fn-d);font-size:1.7rem;letter-spacing:.04em;color:#fff;margin-bottom:.25rem;text-align:center}
+    .fl-desc{font-size:.82rem;line-height:1.55;text-align:center;margin-bottom:.9rem;max-width:240px}
+    .cola-c  .fl-desc{color:rgba(255,220,220,.75)}
+    .lemon-c .fl-desc{color:rgba(0,50,10,.65)}
+    .ora-c   .fl-desc{color:rgba(255,240,220,.75)}
+    .lemon-c .fl-name{color:#111}
+
+    .fl-tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:1.6rem}
+    .fl-tag{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 12px;border-radius:100px}
+    .cola-c  .fl-tag{background:rgba(255,215,0,.15);color:#ffd700;border:1px solid rgba(255,215,0,.3)}
+    .lemon-c .fl-tag{background:rgba(0,0,0,.12);color:#0a4a18;border:1px solid rgba(0,0,0,.18)}
+    .ora-c   .fl-tag{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.28)}
+
+    .fl-price{font-family:var(--fn-d);font-size:1.6rem;margin-bottom:.8rem}
+    .cola-c  .fl-price{color:#ffd700}
+    .lemon-c .fl-price{color:#111}
+    .ora-c   .fl-price{color:#fff}
+
+    .fl-btn{width:100%;padding:13px;border-radius:100px;font-size:.9rem;font-weight:800;letter-spacing:.04em;transition:transform .2s,box-shadow .2s}
+    .cola-c  .fl-btn{background:rgba(255,215,0,.9);color:#3a0000}
+    .cola-c  .fl-btn:hover{transform:scale(1.04);box-shadow:0 8px 28px rgba(0,0,0,.4)}
+    .lemon-c .fl-btn{background:rgba(0,0,0,.75);color:#fff}
+    .lemon-c .fl-btn:hover{transform:scale(1.04);box-shadow:0 8px 28px rgba(0,0,0,.35)}
+    .ora-c   .fl-btn{background:rgba(255,255,255,.18);color:#fff;border:2px solid rgba(255,255,255,.5)}
+    .ora-c   .fl-btn:hover{background:rgba(255,255,255,.3);transform:scale(1.04);box-shadow:0 8px 28px rgba(0,0,0,.3)}
+
+    /* ── Flavour card hover overlay ── */
+    .fl-overlay{
+      position:absolute;inset:0;border-radius:20px;
+      display:flex;flex-direction:column;justify-content:flex-end;
+      padding:2rem 1.8rem 2.2rem;
+      opacity:0;
+      pointer-events:none;
+      transition:opacity .35s cubic-bezier(.22,1,.36,1);
+      z-index:10;
+      overflow:hidden;
+    }
+    /* Dark scrim for readability */
+    .fl-overlay::before{
+      content:'';position:absolute;inset:0;border-radius:32px;
+      background:rgba(0,0,0,.82);
+      backdrop-filter:blur(6px);
+      -webkit-backdrop-filter:blur(6px);
+    }
+    .fl-overlay > *{position:relative;z-index:1}
+    .fl-card:hover .fl-overlay{opacity:1;pointer-events:auto}
+    /* Touch-active class for mobile tap toggle */
+    .fl-card.overlay-open .fl-overlay{opacity:1;pointer-events:auto}
+
+    /* Overlay inner layout */
+    .flo-tagline{
+      font-family:var(--fn-d);font-size:1.15rem;letter-spacing:.06em;
+      margin-bottom:1.1rem;line-height:1.2;
+    }
+    .cola-c  .flo-tagline{color:var(--cola-gold)}
+    .lemon-c .flo-tagline{color:var(--lemon)}
+    .ora-c   .flo-tagline{color:var(--orange-amb)}
+
+    .flo-stats{display:flex;gap:1.2rem;margin-bottom:1.2rem;flex-wrap:wrap}
+    .flo-stat{text-align:center}
+    .flo-stat-val{font-family:var(--fn-d);font-size:1.8rem;line-height:1;color:#fff}
+    .flo-stat-lbl{font-size:.62rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-top:2px}
+
+    .flo-divider{width:100%;height:1px;background:rgba(255,255,255,.1);margin:1rem 0}
+
+    .flo-section-title{font-size:.62rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:.55rem}
+
+    .flo-ingredients{font-size:.8rem;line-height:1.65;color:rgba(255,255,255,.72);margin-bottom:1rem}
+
+    .flo-badges{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1rem}
+    .flo-badge{font-size:.62rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+      padding:3px 10px;border-radius:100px;
+      background:rgba(255,255,255,.1);color:rgba(255,255,255,.75);
+      border:1px solid rgba(255,255,255,.18)}
+
+    .flo-meta{display:flex;gap:1.4rem;flex-wrap:wrap}
+    .flo-meta-item{font-size:.75rem;color:rgba(255,255,255,.5);font-weight:500}
+    .flo-meta-item strong{color:#fff;font-weight:700}
+
+    /* Mobile tap hint */
+    .fl-tap-hint{
+      position:absolute;top:1rem;right:1rem;
+      width:32px;height:32px;border-radius:50%;
+      background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);
+      display:none;align-items:center;justify-content:center;
+      font-size:.8rem;color:rgba(255,255,255,.7);z-index:3;
+      pointer-events:none;
+    }
+    @media(hover:none) and (pointer:coarse){
+      .fl-tap-hint{display:flex}
+      /* On touch devices, disable CSS hover and rely on JS class only */
+      .fl-card:hover .fl-overlay{opacity:0;pointer-events:none}
+      .fl-card.overlay-open .fl-overlay{opacity:1;pointer-events:auto}
+    }
+
+    /* ══════════════════════════════════════════
+       5. COMPARISON
+    ══════════════════════════════════════════ */
+    #comparison{padding:8rem 5vw;background:var(--cola-dark);position:relative;overflow:hidden}
+    .cmp-d1{position:absolute;width:380px;height:380px;background:rgba(192,57,43,.25);border-radius:50%;top:-80px;right:-60px;pointer-events:none;animation:blob-morph 9s ease-in-out infinite}
+    .cmp-d2{position:absolute;width:220px;height:220px;background:rgba(255,214,10,.1);border-radius:50%;bottom:-60px;left:-40px;pointer-events:none}
+    .cmp-squig{position:absolute;top:2rem;left:5vw;opacity:.12;pointer-events:none}
+    .cmp-hd{text-align:center;margin-bottom:4rem;position:relative;z-index:1}
+    .cmp-hd .sec-label{color:rgba(255,255,255,.45)}
+    .cmp-hd p{color:rgba(255,255,255,.6);margin-top:1rem;font-size:.97rem;max-width:480px;margin-left:auto;margin-right:auto;line-height:1.65}
+    .cmp-grid{display:grid;grid-template-columns:1fr auto 1fr;max-width:860px;margin:0 auto;border-radius:28px;overflow:hidden;position:relative;z-index:1}
+    .cmp-col{padding:2.5rem 2rem}
+    .cmp-g{background:rgba(255,255,255,.1);backdrop-filter:blur(12px);border-radius:28px 0 0 28px;border:2px solid rgba(255,215,0,.2);border-right:none}
+    .cmp-s{background:rgba(0,0,0,.2);backdrop-filter:blur(12px);border-radius:0 28px 28px 0;border:2px solid rgba(255,255,255,.06);border-left:none}
+    .cmp-vs{display:flex;align-items:center;justify-content:center;background:rgba(255,215,0,.08);border-top:2px solid rgba(255,215,0,.08);border-bottom:2px solid rgba(255,215,0,.08);padding:0 .6rem;font-family:var(--fn-d);font-size:1.5rem;color:rgba(255,215,0,.5)}
+    .cmp-title{font-family:var(--fn-d);font-size:1.9rem;letter-spacing:.04em;margin-bottom:.4rem}
+    .cmp-title.wh{color:var(--lemon-yel)}
+    .cmp-title.mt{color:rgba(255,255,255,.4)}
+    .cmp-sub{font-size:.8rem;color:rgba(255,255,255,.45);margin-bottom:2rem;font-weight:500}
+    .cmp-row{display:flex;align-items:flex-start;gap:12px;margin-bottom:1rem}
+    .cmp-ico{width:24px;height:24px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;margin-top:1px}
+    .ico-y{background:rgba(61,255,110,.2);color:var(--lemon)}
+    .ico-n{background:rgba(255,100,100,.15);color:#ff7070}
+    .cmp-txt{font-size:.9rem;color:rgba(255,255,255,.8);line-height:1.5;font-weight:500}
+
+    /* ══════════════════════════════════════════
+       6. BENEFITS
+    ══════════════════════════════════════════ */
+    #benefits{padding:8rem 5vw;background:#0e0e0e;position:relative;overflow:hidden}
+    .ben-bg1{position:absolute;width:480px;height:480px;background:radial-gradient(ellipse,rgba(255,149,0,.12),transparent 70%);border-radius:50%;top:-80px;right:-60px;pointer-events:none;animation:blob-morph 11s ease-in-out infinite}
+    .ben-bg2{position:absolute;width:320px;height:320px;background:radial-gradient(ellipse,rgba(61,255,110,.08),transparent 70%);border-radius:50%;bottom:-60px;left:-40px;pointer-events:none;animation:blob-morph 9s ease-in-out infinite reverse}
+    .ben-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.8rem;position:relative;z-index:1}
+    .ben-card{border-radius:24px;padding:2.2rem 1.8rem;border:1px solid rgba(255,255,255,.07);
+      background:var(--dark2);transition:transform .4s cubic-bezier(.22,1,.36,1),box-shadow .4s,border-color .3s}
+    .ben-card:nth-child(1):hover{border-color:rgba(61,255,110,.3);box-shadow:0 18px 50px rgba(61,255,110,.07)}
+    .ben-card:nth-child(2):hover{border-color:rgba(255,107,43,.3);box-shadow:0 18px 50px rgba(255,107,43,.07)}
+    .ben-card:nth-child(3):hover{border-color:rgba(255,214,10,.3);box-shadow:0 18px 50px rgba(255,214,10,.07)}
+    .ben-card:nth-child(4):hover{border-color:rgba(192,57,43,.3);box-shadow:0 18px 50px rgba(192,57,43,.07)}
+    .ben-card:nth-child(5):hover{border-color:rgba(61,255,110,.3);box-shadow:0 18px 50px rgba(61,255,110,.07)}
+    .ben-card:nth-child(6):hover{border-color:rgba(255,107,43,.3);box-shadow:0 18px 50px rgba(255,107,43,.07)}
+    .ben-card:hover{transform:translateY(-8px)}
+    .ben-icon{font-size:2.8rem;margin-bottom:1.1rem}
+    .ben-name{font-family:var(--fn-d);font-size:1.55rem;letter-spacing:.04em;color:#fff;margin-bottom:.5rem}
+    .ben-desc{font-size:.87rem;color:rgba(255,255,255,.5);line-height:1.7}
+    .ben-num{font-family:var(--fn-d);font-size:3rem;line-height:1;margin-bottom:.3rem}
+    .ben-num.c{color:var(--lemon)}
+    .ben-num.o{color:var(--orange-amb)}
+    .ben-num.r{color:var(--cola)}
+
+    /* ══════════════════════════════════════════
+       7. TESTIMONIALS
+    ══════════════════════════════════════════ */
+    #testimonials{padding:8rem 5vw;background:var(--dark);position:relative;overflow:hidden}
+    .tes-bg{position:absolute;inset:0;background:linear-gradient(160deg,rgba(192,57,43,.06) 0%,transparent 50%,rgba(61,255,110,.04) 100%);pointer-events:none}
+    .tes-d1{position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,107,43,.12),transparent 70%);top:-50px;right:5%;pointer-events:none}
+    .tes-d2{position:absolute;width:200px;height:200px;border-radius:50%;background:radial-gradient(ellipse,rgba(61,255,110,.08),transparent 70%);bottom:-40px;left:5%;pointer-events:none}
+    .tes-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.8rem}
+    .tes-card{background:var(--dark2);border:1px solid rgba(255,255,255,.07);border-radius:24px;padding:2.2rem;
+      transition:transform .4s cubic-bezier(.22,1,.36,1),box-shadow .4s}
+    .tes-card:hover{transform:translateY(-8px)}
+    .tes-card:nth-child(1){border-top:3px solid var(--lemon)}
+    .tes-card:nth-child(2){border-top:3px solid var(--orange)}
+    .tes-card:nth-child(3){border-top:3px solid var(--cola)}
+    .tes-card:nth-child(4){border-top:3px solid var(--lemon-yel)}
+    .tes-card:nth-child(1):hover{box-shadow:0 20px 50px rgba(61,255,110,.08)}
+    .tes-card:nth-child(2):hover{box-shadow:0 20px 50px rgba(255,107,43,.08)}
+    .tes-card:nth-child(3):hover{box-shadow:0 20px 50px rgba(192,57,43,.08)}
+    .tes-card:nth-child(4):hover{box-shadow:0 20px 50px rgba(255,214,10,.08)}
+    .stars{color:var(--lemon-yel);font-size:.9rem;margin-bottom:1rem;letter-spacing:2px}
+    .tes-quote{font-size:.95rem;line-height:1.78;color:rgba(255,255,255,.75);margin-bottom:1.5rem;font-style:italic}
+    .tes-author{display:flex;align-items:center;gap:12px}
+    .tes-av{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--fn-d);font-size:1.3rem;color:#111;flex-shrink:0}
+    .av1{background:linear-gradient(135deg,var(--lemon),var(--lemon-yel))}
+    .av2{background:linear-gradient(135deg,var(--orange),var(--orange-amb))}
+    .av3{background:linear-gradient(135deg,var(--cola),var(--orange))}
+    .av4{background:linear-gradient(135deg,var(--lemon-yel),var(--orange-amb))}
+    .tes-name{font-size:.92rem;font-weight:700;color:#fff}
+    .tes-role{font-size:.78rem;color:var(--gray);margin-top:2px}
+
+    /* ══════════════════════════════════════════
+       8. TEAM
+    ══════════════════════════════════════════ */
+    #team{padding:8rem 5vw;background:#0a0a0a;position:relative;overflow:hidden}
+    .team-bg{position:absolute;inset:0;
+      background:linear-gradient(135deg,rgba(192,57,43,.05) 0%,transparent 40%,rgba(61,255,110,.04) 70%,transparent 100%);
+      pointer-events:none}
+    .team-sub{text-align:center;color:rgba(255,255,255,.45);font-size:.95rem;line-height:1.65;margin-bottom:3.5rem;max-width:640px;margin-left:auto;margin-right:auto;font-style:italic;position:relative;z-index:1}
+    .team-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.8rem;position:relative;z-index:1}
+    .tm-card{background:var(--dark2);border:1px solid rgba(255,255,255,.07);border-radius:24px;
+      padding:2.2rem 1.6rem;text-align:center;position:relative;overflow:hidden;
+      transition:transform .4s cubic-bezier(.22,1,.36,1),box-shadow .4s,border-color .3s}
+    .tm-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:24px 24px 0 0}
+    .tm-card:nth-child(1)::before{background:linear-gradient(90deg,var(--cola-dark),var(--cola),var(--cola-gold))}
+    .tm-card:nth-child(2)::before{background:linear-gradient(90deg,var(--lemon),var(--lemon-mid),var(--lemon-yel))}
+    .tm-card:nth-child(3)::before{background:linear-gradient(90deg,var(--orange),var(--orange-amb),var(--lemon-yel))}
+    .tm-card:nth-child(4)::before{background:linear-gradient(90deg,var(--lemon-yel),var(--orange),var(--cola))}
+    .tm-card:nth-child(5)::before{background:linear-gradient(90deg,var(--cola),var(--orange),var(--orange-amb))}
+    .tm-card:nth-child(6)::before{background:linear-gradient(90deg,var(--lemon),var(--lemon-yel),var(--orange-amb))}
+    .tm-card:hover{transform:translateY(-10px);border-color:rgba(255,255,255,.15);box-shadow:0 24px 56px rgba(0,0,0,.3)}
+    .tm-av{width:80px;height:80px;border-radius:50%;margin:0 auto 1.2rem;display:flex;align-items:center;justify-content:center;font-family:var(--fn-d);font-size:2rem;color:#111}
+    .ta1{background:linear-gradient(135deg,var(--cola),var(--orange))}
+    .ta2{background:linear-gradient(135deg,var(--lemon),var(--lemon-yel))}
+    .ta3{background:linear-gradient(135deg,var(--orange),var(--orange-amb))}
+    .ta4{background:linear-gradient(135deg,var(--lemon-yel),var(--lemon))}
+    .ta5{background:linear-gradient(135deg,var(--cola),var(--cola-gold))}
+    .ta6{background:linear-gradient(135deg,var(--orange-amb),var(--cola))}
+    .tm-name{font-family:var(--fn-d);font-size:1.45rem;letter-spacing:.04em;color:#fff;margin-bottom:.25rem}
+    .tm-title{font-size:.72rem;font-weight:800;color:rgba(255,255,255,.4);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.6rem}
+    .tm-tag{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 12px;border-radius:100px;margin-bottom:.9rem;border:1.5px solid rgba(255,255,255,.1);color:rgba(255,255,255,.65)}
+    .tm-bio{font-size:.83rem;color:rgba(255,255,255,.45);line-height:1.65}
+
+    /* ══════════════════════════════════════════
+       9. SIGNUP
+    ══════════════════════════════════════════ */
+    #signup{padding:8rem 5vw;text-align:center;background:var(--dark);position:relative;overflow:hidden}
+    .sg-b1{position:absolute;width:520px;height:520px;background:radial-gradient(ellipse,rgba(192,57,43,.15),transparent 70%);border-radius:50%;top:-100px;left:-80px;pointer-events:none;animation:blob-morph 11s ease-in-out infinite}
+    .sg-b2{position:absolute;width:380px;height:380px;background:radial-gradient(ellipse,rgba(255,107,43,.12),transparent 70%);border-radius:50%;bottom:-80px;right:-60px;pointer-events:none;animation:blob-morph 9s ease-in-out infinite reverse}
+    .sg-b3{position:absolute;width:260px;height:260px;background:radial-gradient(ellipse,rgba(61,255,110,.08),transparent 70%);border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
+    .sg-content{position:relative;z-index:1}
+    .sg-label{font-size:.72rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:.9rem}
+    .sg-title{font-family:var(--fn-d);font-size:clamp(2.8rem,6vw,5rem);letter-spacing:.04em;line-height:1;color:#fff;margin-bottom:1rem}
+    .sg-title .grad{background:linear-gradient(135deg,var(--orange),var(--lemon-yel),var(--lemon));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .sg-sub{font-size:1rem;color:rgba(255,255,255,.4);max-width:460px;margin:0 auto 2.8rem;line-height:1.7}
+    .sg-form{display:flex;gap:1rem;max-width:500px;margin:0 auto;flex-wrap:wrap;justify-content:center}
+    .sg-input{flex:1;min-width:240px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.1);border-radius:100px;padding:14px 24px;color:#fff;font-family:var(--fn-b);font-size:.95rem;outline:none;transition:border-color .2s}
+    .sg-input::placeholder{color:rgba(255,255,255,.28)}
+    .sg-input:focus{border-color:var(--lemon)}
+    .btn-sg{background:linear-gradient(135deg,var(--orange),var(--orange-amb));color:#fff;font-size:.95rem;font-weight:800;padding:15px 32px;border-radius:100px;letter-spacing:.04em;transition:transform .2s,box-shadow .2s;white-space:nowrap}
+    .btn-sg:hover{transform:scale(1.05);box-shadow:0 10px 32px rgba(255,107,43,.4)}
+    .sg-perks{display:flex;justify-content:center;gap:2rem;margin-top:2rem;flex-wrap:wrap}
+    .sg-perk{display:flex;align-items:center;gap:6px;font-size:.82rem;color:rgba(255,255,255,.38);font-weight:500}
+    .sg-perk .chk{color:var(--lemon)}
+
+    /* ══════════════════════════════════════════
+       10. FOOTER
+    ══════════════════════════════════════════ */
+    footer{background:#040404;border-top:1px solid rgba(255,255,255,.06);padding:4rem 5vw 2rem}
+    .ft-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:3rem;margin-bottom:3rem}
+    .ft-logo{font-family:var(--fn-d);font-size:2.5rem;letter-spacing:.06em;display:inline-block;margin-bottom:1rem;
+      background:linear-gradient(135deg,var(--lemon),var(--lemon-yel));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .ft-tag{font-size:.88rem;color:rgba(255,255,255,.35);line-height:1.65;max-width:260px;margin-bottom:1.5rem}
+    .soc-row{display:flex;gap:10px}
+    .soc-btn{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:1rem;transition:background .2s,transform .2s}
+    .soc-btn:hover{background:rgba(255,107,43,.2);border-color:rgba(255,107,43,.4);transform:translateY(-3px)}
+    .ft-col h4{font-size:.7rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:1.2rem}
+    .ft-links{list-style:none;display:flex;flex-direction:column;gap:.7rem}
+    .ft-links a{font-size:.88rem;color:rgba(255,255,255,.4);transition:color .2s}
+    .ft-links a:hover{color:#fff}
+    .ft-bot{border-top:1px solid rgba(255,255,255,.06);padding-top:1.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+    .ft-copy{font-size:.8rem;color:rgba(255,255,255,.2)}
+    .ft-legal{display:flex;gap:1.5rem}
+    .ft-legal a{font-size:.8rem;color:rgba(255,255,255,.2);transition:color .2s}
+    .ft-legal a:hover{color:#fff}
+
+    /* ══════════════════════════════════════════
+       LIFESTYLE CAROUSEL
+    ══════════════════════════════════════════ */
+    #lifestyle{
+      padding:5rem 0 4rem;
+      background:var(--dark);
+      position:relative;overflow:hidden;
+    }
+    .ls-hd{
+      text-align:center;margin-bottom:2.8rem;
+      position:relative;z-index:1;
+      padding:0 5vw;
+    }
+    .ls-hd .sec-label{color:rgba(255,255,255,.3)}
+    .ls-hd .sec-title{color:#fff}
+
+    /* ── Carousel wrapper — portrait, centred ── */
+    .carousel-wrap{
+      width:min(480px,88vw);
+      margin:0 auto;
+      position:relative;
+    }
+    .carousel{
+      position:relative;
+      width:100%;
+      height:700px;
+      overflow:hidden;
+      cursor:pointer;
+      border-radius:24px;
+    }
+    @media(max-width:768px){.carousel{height:540px}}
+    @media(max-width:480px){.carousel{height:400px}}
+
+    /* Each slide stacks in place; opacity controls visibility */
+    .c-slide{
+      position:absolute;inset:0;
+      opacity:0;
+      transition:opacity 1.2s ease;
+      will-change:opacity,transform;
+    }
+    .c-slide.active{
+      opacity:1;
+      z-index:1;
+    }
+    /* Ken Burns — gentle zoom on the img element */
+    @keyframes kb-zoom{
+      0%  {transform:scale(1.06)}
+      100%{transform:scale(1.0)}
+    }
+    .c-slide.active img{
+      animation:kb-zoom 4.5s ease-out forwards;
+    }
+    .c-slide img{
+      width:100%;height:100%;
+      object-fit:contain;
+      object-position:center center;
+      display:block;
+    }
+
+    /* Carousel caption — updates with each slide */
+    .c-caption{
+      text-align:center;
+      margin-top:1.6rem;
+      min-height:3.5rem; /* prevent layout shift during transition */
+    }
+    .c-caption-flavour{
+      font-size:.68rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;
+      margin-bottom:.3rem;
+      transition:color .4s;
+    }
+    .c-caption-flavour.orange{color:var(--orange-amb)}
+    .c-caption-flavour.green {color:var(--lemon)}
+    .c-caption-title{
+      font-family:var(--fn-d);font-size:1.55rem;letter-spacing:.04em;color:#fff;line-height:1.15;
+    }
+
+    /* ── RESPONSIVE ─────────────────────────── */
+    @media(max-width:900px){
+      .team-grid{grid-template-columns:repeat(2,1fr)}
+    }
+    @media(max-width:768px){
+      .nav-links{display:none}
+      .hbg{display:flex}
+      #hero{background-position:60% center}
+      .hero-content{padding:6rem 5vw 5rem}
+      #hero::before{
+        background:
+          linear-gradient(to bottom,rgba(0,0,0,.55) 0%,rgba(0,0,0,.35) 50%,rgba(0,0,0,.55) 100%),
+          linear-gradient(to right,rgba(0,0,0,.45) 0%,rgba(0,0,0,0) 100%);
+      }
+      .hero-title{font-size:clamp(4.5rem,22vw,7rem)}
+      .hero-sub{max-width:100%}
+      .fl-grid{grid-template-columns:1fr}
+      .cmp-grid{grid-template-columns:1fr}
+      .cmp-col.cmp-g{border-radius:22px 22px 0 0;border-right:2px solid rgba(255,215,0,.2);border-bottom:none}
+      .cmp-col.cmp-s{border-radius:0 0 22px 22px;border-left:2px solid rgba(255,255,255,.06);border-top:none}
+      .cmp-vs{display:none}
+      .ben-grid{grid-template-columns:repeat(2,1fr)}
+      .tes-grid{grid-template-columns:1fr}
+      .team-grid{grid-template-columns:repeat(2,1fr)}
+      .ft-grid{grid-template-columns:1fr 1fr}
+      .ft-bot{flex-direction:column;align-items:flex-start}
+    }
+    @media(max-width:480px){
+      .ben-grid{grid-template-columns:1fr}
+      .team-grid{grid-template-columns:1fr}
+      .ft-grid{grid-template-columns:1fr}
+      .hero-btns{flex-direction:column}
+    }
+  </style>
+</head>
+<body>
+
+<div id="sbar"></div>
+<div id="toast"><span>🎉</span><span id="tmsg">Added!</span></div>
+<div id="mob">
+  <button class="cx" id="cx">✕</button>
+  <a href="#flavours" onclick="cm()">Flavours</a>
+  <a href="#comparison" onclick="cm()">Why Gutzy</a>
+  <a href="#benefits" onclick="cm()">Benefits</a>
+  <a href="#team" onclick="cm()">Team</a>
+  <a href="#signup" onclick="cm()" style="color:var(--lemon)">Get Early Access</a>
+</div>
+
+<!-- ═══ TICKER ═══════════════════════════════════ -->
+<div id="ticker"><div class="tt" id="tt"></div></div>
+
+<!-- ═══ NAV ══════════════════════════════════════ -->
+<nav>
+  <a href="#" class="nav-logo">GUTZY</a>
+  <ul class="nav-links">
+    <li><a href="#flavours">Flavours</a></li>
+    <li><a href="#comparison">Why Gutzy</a></li>
+    <li><a href="#benefits">Benefits</a></li>
+    <li><a href="#team">Team</a></li>
+  </ul>
+  <a href="#signup" class="nav-cta">Get Early Access →</a>
+  <button class="hbg" id="hbg"><span></span><span></span><span></span></button>
+</nav>
+
+<!-- ═══ HERO ══════════════════════════════════════ -->
+<section id="hero">
+  <div class="bubbles" id="hero-bubbles"></div>
+
+  <div class="hero-content reveal">
+    <div class="eyebrow">Now Live in India</div>
+    <h1 class="hero-title"><span style="color:#FF6B00">GUT</span><span class="acc">ZY</span></h1>
+    <p class="hero-tagline">Your Gut's New Best Friend.</p>
+    <p class="hero-sub">India's boldest prebiotic sparkling drink — zero sugar, zero preservatives, under 20 calories. Gut health that actually tastes like a party.</p>
+    <div class="hero-btns">
+      <a href="#signup" class="btn-grad">Get Early Access →</a>
+      <a href="#flavours" class="btn-ghost">See Flavours</a>
+    </div>
+    <div class="hero-stats">
+      <div><div class="stat-num">0g</div><div class="stat-lbl">Sugar Added</div></div>
+      <div><div class="stat-num">&lt;20</div><div class="stat-lbl">Calories</div></div>
+      <div><div class="stat-num">100%</div><div class="stat-lbl">Natural</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FLAVOURS ══════════════════════════════════ -->
+<section id="flavours">
+  <div class="fld fld1"></div><div class="fld fld2"></div><div class="fld fld3"></div>
+  <div class="bubbles" id="flavours-bubbles"></div>
+  <svg class="fl-squig" width="700" height="50" viewBox="0 0 700 50">
+    <path d="M0,25 C50,5 100,45 150,25 C200,5 250,45 300,25 C350,5 400,45 450,25 C500,5 550,45 600,25 C640,12 665,18 700,25" stroke="#111" stroke-width="4" fill="none" stroke-linecap="round"/>
+  </svg>
+  <div class="sec-hd reveal">
+    <p class="sec-label">The Lineup</p>
+    <h2 class="sec-title">THREE BOLD FLAVOURS.<br>ONE HAPPY GUT.</h2>
+  </div>
+  <div class="fl-grid">
+
+    <!-- CLASSIC COLA -->
+    <div class="fl-card cola-c reveal" style="transition-delay:.07s">
+      <div class="fl-tap-hint">ⓘ</div>
+      <div class="fl-can">
+        <img src="cococolatrans-removebg-preview%20copy.png" alt="Gutzy Classic Cola can" loading="lazy"/>
+      </div>
+      <div class="fl-info">
+        <h3 class="fl-name">CLASSIC COLA</h3>
+        <p class="fl-desc">The OG fizz — deep, bold, unmistakably cola — with zero guilt and a gut-friendly upgrade. Nostalgia in a can.</p>
+        <div class="fl-price">₹79 / can</div>
+        <button class="fl-btn" onclick="showToast('Classic Cola added to cart! 🥤')">Buy Now →</button>
+      </div>
+      <!-- HOVER / TAP OVERLAY -->
+      <div class="fl-overlay">
+        <p class="flo-tagline">"The cola that cares."</p>
+        <div class="flo-stats">
+          <div class="flo-stat"><div class="flo-stat-val">15</div><div class="flo-stat-lbl">Calories</div></div>
+          <div class="flo-stat"><div class="flo-stat-val">0g</div><div class="flo-stat-lbl">Sugar</div></div>
+          <div class="flo-stat"><div class="flo-stat-val">250ml</div><div class="flo-stat-lbl">Per Can</div></div>
+          <div class="flo-stat"><div class="flo-stat-val">₹79</div><div class="flo-stat-lbl">MRP</div></div>
+        </div>
+        <div class="flo-divider"></div>
+        <p class="flo-section-title">Ingredients</p>
+        <p class="flo-ingredients">Carbonated Water, Prebiotic Fibre (Inulin &amp; FOS), Natural Cola Flavour, Natural Vanilla &amp; Caramel Flavours, Monk Fruit Extract, Citric Acid, Sodium Citrate</p>
+        <div class="flo-divider"></div>
+        <div class="flo-badges">
+          <span class="flo-badge">FSSAI Approved</span>
+          <span class="flo-badge">Gluten Free</span>
+          <span class="flo-badge">Vegan</span>
+        </div>
+        <div class="flo-meta">
+          <div class="flo-meta-item"><strong>MRP</strong> ₹79 / 250ml</div>
+          <div class="flo-meta-item"><strong>Carbs</strong> 3g &nbsp;·&nbsp; <strong>Fibre</strong> 2g</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEMON LIME -->
+    <div class="fl-card lemon-c reveal" style="transition-delay:.17s">
+      <div class="fl-tap-hint">ⓘ</div>
+      <div class="fl-can">
+        <img src="lemonline_trans-removebg-preview%20copy.png" alt="Gutzy Lemon Lime can" loading="lazy"/>
+      </div>
+      <div class="fl-info">
+        <h3 class="fl-name">LEMON LIME</h3>
+        <p class="fl-desc">Zesty, tart, and wildly refreshing — like a squeeze of pure energy straight to your taste buds.</p>
+        <div class="fl-price">₹79 / can</div>
+        <button class="fl-btn" onclick="showToast('Lemon Lime added to cart! 🍋')">Buy Now →</button>
+      </div>
+      <!-- HOVER / TAP OVERLAY -->
+      <div class="fl-overlay">
+        <p class="flo-tagline">"Your new citrus situation."</p>
+        <div class="flo-stats">
+          <div class="flo-stat"><div class="flo-stat-val">10</div><div class="flo-stat-lbl">Calories</div></div>
+          <div class="flo-stat"><div class="flo-stat-val">0g</div><div class="flo-stat-lbl">Sugar</div></div>
+          <div class="flo-stat"><div class="flo-stat-val">250ml</div><div class="flo-stat-lbl">Per Can</div></div>
+          <div class="flo-stat"><div class="flo-stat-val">₹79</div><div class="flo-stat-lbl">MRP</div></div>
+        </div>
+        <div class="flo-divider"></div>
+        <p class="flo-section-title">Ingredients</p>
+        <p class="flo-ingredients">Carbonated Water, Prebiotic Fibre (Inulin &amp; FOS), Natural Lemon &amp; Lime Flavours, Natural Mint Flavour, Monk Fruit Extract, Citric Acid, Sodium Citrate</p>
+        <div class="flo-divider"></div>
+        <div class="flo-badges">
+          <span class="flo-badge">FSSAI Approved</span>
+          <span class="flo-badge">Gluten Free</span>
+          <span class="flo-badge">Vegan</span>
+        </div>
+        <div class="flo-meta">
+          <div class="flo-meta-item"><strong>MRP</strong> ₹79 / 250ml</div>
+          <div class="flo-meta-item"><strong>Carbs</strong> 2g &nbsp;·&nbsp; <strong>Fibre</strong> 2g</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORANGE CITRUS -->
+    <div class="fl-card ora-c reveal" style="transition-delay:.27s">
+      <div class="fl-tap-hint">ⓘ</div>
+      <div class="fl-can">
+        <img src="orangecitrustrans-removebg-preview%20copy.png" alt="Gutzy Orange Citrus can" loading="lazy"/>
+      </div>
+      <div class="fl-info">
+        <h3 class="fl-name">ORANGE CITRUS</h3>
+        <p class="fl-desc">Sunburst orange, bright citrus zest, and a hit of summer warmth. Your afternoon pick-me-up, reinvented.</p>
+        <div class="fl-price">₹79 / can</div>
+        <button class="fl-btn" onclick="showToast('Orange Citrus added to cart! 🍊')">Buy Now →</button>
+      </div>
+      <!-- HOVER / TAP OVERLAY -->
+      <div class="fl-overlay">
+        <p class="flo-tagline">"Sunshine in a can."</p>
+        <div class="flo-stats">
+          <div class="flo-stat"><div class="flo-stat-val">10</div><div class="flo-stat-lbl">Calories</div></div>
+          <div class="flo-stat"><div class="flo-stat-val">0g</div><div class="flo-stat-lbl">Sugar</div></div>
+          <div class="flo-stat"><div class="flo-stat-val">250ml</div><div class="flo-stat-lbl">Per Can</div></div>
+          <div class="flo-stat"><div class="flo-stat-val">₹79</div><div class="flo-stat-lbl">MRP</div></div>
+        </div>
+        <div class="flo-divider"></div>
+        <p class="flo-section-title">Ingredients</p>
+        <p class="flo-ingredients">Carbonated Water, Prebiotic Fibre (Inulin &amp; FOS), Natural Orange &amp; Citrus Flavours, Natural Ginger Flavour, Monk Fruit Extract, Citric Acid, Sodium Citrate</p>
+        <div class="flo-divider"></div>
+        <div class="flo-badges">
+          <span class="flo-badge">FSSAI Approved</span>
+          <span class="flo-badge">Gluten Free</span>
+          <span class="flo-badge">Vegan</span>
+        </div>
+        <div class="flo-meta">
+          <div class="flo-meta-item"><strong>MRP</strong> ₹79 / 250ml</div>
+          <div class="flo-meta-item"><strong>Carbs</strong> 2g &nbsp;·&nbsp; <strong>Fibre</strong> 2g</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══ LIFESTYLE CAROUSEL ═══════════════════════ -->
+<section id="lifestyle">
+  <div class="ls-hd reveal">
+    <p class="sec-label">The Cans Up Close</p>
+    <h2 class="sec-title white">CRAFTED WITH<br>REAL INGREDIENTS.</h2>
+  </div>
+
+  <div class="carousel-wrap">
+    <div class="carousel" id="carousel" role="region" aria-label="Product images">
+      <div class="c-slide active" data-index="0">
+        <img src="finallemonlimeback.png" alt="Gutzy Orange Citrus — prebiotic sparkling drink" loading="lazy"/>
+      </div>
+      <div class="c-slide" data-index="1">
+        <img src="lemonlimebackk.png" alt="Gutzy Lemon Lime — prebiotic sparkling drink" loading="lazy"/>
+      </div>
+    </div>
+
+    <div class="c-caption" id="c-caption">
+      <p class="c-caption-flavour orange" id="c-cap-flavour">Orange Citrus</p>
+      <p class="c-caption-title"  id="c-cap-title">Real citrus. Zero compromise.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ COMPARISON ════════════════════════════════ -->
+<section id="comparison">
+  <div class="cmp-d1"></div><div class="cmp-d2"></div>
+  <div class="bubbles" id="cmp-bubbles"></div>
+  <svg class="cmp-squig" width="280" height="65" viewBox="0 0 280 65">
+    <path d="M0,32 C28,8 56,58 84,32 C112,8 140,58 168,32 C196,8 224,58 252,32 C266,20 273,26 280,32" stroke="rgba(255,215,0,.6)" stroke-width="5" fill="none" stroke-linecap="round"/>
+  </svg>
+  <div class="cmp-hd reveal">
+    <p class="sec-label" style="color:rgba(255,215,0,.5)">Why Gutzy?</p>
+    <h2 class="sec-title white">GUTZY VS.<br>REGULAR SODA</h2>
+    <p>Your favourite cola is lying to you. Here's what's actually in your glass — and what should be.</p>
+  </div>
+  <div class="cmp-grid">
+    <div class="cmp-col cmp-g reveal-l">
+      <h3 class="cmp-title wh">GUTZY</h3>
+      <p class="cmp-sub">Prebiotic Sparkling Drink</p>
+      <div class="cmp-row"><div class="cmp-ico ico-y">✓</div><p class="cmp-txt">Loaded with gut-friendly prebiotic fibre</p></div>
+      <div class="cmp-row"><div class="cmp-ico ico-y">✓</div><p class="cmp-txt">Zero added sugar — sweetened with monk fruit</p></div>
+      <div class="cmp-row"><div class="cmp-ico ico-y">✓</div><p class="cmp-txt">Under 20 calories per can</p></div>
+      <div class="cmp-row"><div class="cmp-ico ico-y">✓</div><p class="cmp-txt">100% natural flavours &amp; ingredients</p></div>
+      <div class="cmp-row"><div class="cmp-ico ico-y">✓</div><p class="cmp-txt">No preservatives, no artificial colours</p></div>
+      <div class="cmp-row"><div class="cmp-ico ico-y">✓</div><p class="cmp-txt">Supports digestion &amp; microbiome health</p></div>
+    </div>
+    <div class="cmp-vs">VS</div>
+    <div class="cmp-col cmp-s reveal-r">
+      <h3 class="cmp-title mt">Regular Soda</h3>
+      <p class="cmp-sub">The usual suspect</p>
+      <div class="cmp-row"><div class="cmp-ico ico-n">✕</div><p class="cmp-txt">Zero gut health benefits whatsoever</p></div>
+      <div class="cmp-row"><div class="cmp-ico ico-n">✕</div><p class="cmp-txt">Up to 39g of refined sugar per can</p></div>
+      <div class="cmp-row"><div class="cmp-ico ico-n">✕</div><p class="cmp-txt">150+ empty calories</p></div>
+      <div class="cmp-row"><div class="cmp-ico ico-n">✕</div><p class="cmp-txt">Artificial flavours &amp; colours</p></div>
+      <div class="cmp-row"><div class="cmp-ico ico-n">✕</div><p class="cmp-txt">Loaded with preservatives</p></div>
+      <div class="cmp-row"><div class="cmp-ico ico-n">✕</div><p class="cmp-txt">Damages gut microbiome over time</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ BENEFITS ══════════════════════════════════ -->
+<section id="benefits">
+  <div class="ben-bg1"></div><div class="ben-bg2"></div>
+  <div class="bubbles" id="ben-bubbles"></div>
+  <div class="sec-hd reveal" style="position:relative;z-index:1">
+    <p class="sec-label" style="color:rgba(255,255,255,.35)">The Good Stuff</p>
+    <h2 class="sec-title white">BUILT FOR<br>YOUR BODY.</h2>
+  </div>
+  <div class="ben-grid">
+    <div class="ben-card reveal" style="transition-delay:.05s"><div class="ben-icon">🦠</div><h3 class="ben-name">SUPPORTS DIGESTION</h3><p class="ben-desc">Prebiotic fibres feed your good gut bacteria, improving digestion and keeping your stomach happy from morning to night.</p></div>
+    <div class="ben-card reveal" style="transition-delay:.12s"><div class="ben-icon">🌿</div><h3 class="ben-name">PACKED WITH PREBIOTICS</h3><p class="ben-desc">Each can is loaded with inulin and FOS — the gold standard prebiotics clinically shown to boost gut microbiome diversity.</p></div>
+    <div class="ben-card reveal" style="transition-delay:.19s"><div class="ben-icon">🚫</div><h3 class="ben-name">ZERO ADDED SUGAR</h3><p class="ben-desc">Naturally sweetened with monk fruit extract. All the sweetness, none of the blood sugar spike or guilt.</p></div>
+    <div class="ben-card reveal" style="transition-delay:.26s"><div class="ben-icon">⚡</div><h3 class="ben-name">UNDER 20 CALORIES</h3><p class="ben-desc">Sip freely, sip often. Under 20 calories per can means Gutzy fits into any lifestyle — keto, intermittent fasting, you name it.</p></div>
+    <div class="ben-card reveal" style="transition-delay:.33s"><div class="ben-icon">🛡️</div><h3 class="ben-name">NO PRESERVATIVES</h3><p class="ben-desc">No hidden chemicals, no shelf-life-extending nasties. What you see is what you get. Just clean, real ingredients.</p></div>
+    <div class="ben-card reveal" style="transition-delay:.40s"><div class="ben-icon">🌱</div><h3 class="ben-name">NATURAL INGREDIENTS</h3><p class="ben-desc">Every flavour, every colour, every drop comes from nature. Gutzy is as clean as the label says — and we dare you to check.</p></div>
+  </div>
+</section>
+
+<!-- ═══ TESTIMONIALS ══════════════════════════════ -->
+<section id="testimonials">
+  <div class="tes-bg"></div><div class="tes-d1"></div><div class="tes-d2"></div>
+  <div class="bubbles" id="tes-bubbles"></div>
+  <div class="sec-hd reveal" style="position:relative;z-index:1">
+    <p class="sec-label" style="color:rgba(255,255,255,.3)">Real Talk</p>
+    <h2 class="sec-title white">THE GANG<br>HAS SPOKEN.</h2>
+  </div>
+  <div class="tes-grid" style="position:relative;z-index:1">
+    <div class="tes-card reveal" style="transition-delay:.07s">
+      <div class="stars">★★★★★</div>
+      <p class="tes-quote">I've tried every fancy drink brand out there. Gutzy is the first one where I actually felt a difference in my gut within a week. The Orange Citrus is absolutely unreal.</p>
+      <div class="tes-author"><div class="tes-av av1">P</div><div><div class="tes-name">Priya Sharma</div><div class="tes-role">Fitness Coach, Mumbai</div></div></div>
+    </div>
+    <div class="tes-card reveal" style="transition-delay:.15s">
+      <div class="stars">★★★★★</div>
+      <p class="tes-quote">As someone who's always had digestive issues, Gutzy changed the game. The Lemon Lime hits hard — doesn't taste like medicine at all. 10/10 would recommend.</p>
+      <div class="tes-author"><div class="tes-av av2">A</div><div><div class="tes-name">Arjun Mehta</div><div class="tes-role">Software Engineer, Bengaluru</div></div></div>
+    </div>
+    <div class="tes-card reveal" style="transition-delay:.23s">
+      <div class="stars">★★★★★</div>
+      <p class="tes-quote">My office stash of Gutzy runs out before the week is over. Everyone keeps stealing it. Classic Cola tastes like nostalgia — but better. We're completely hooked.</p>
+      <div class="tes-author"><div class="tes-av av3">N</div><div><div class="tes-name">Neha Kapoor</div><div class="tes-role">Startup Founder, Delhi</div></div></div>
+    </div>
+    <div class="tes-card reveal" style="transition-delay:.31s">
+      <div class="stars">★★★★★</div>
+      <p class="tes-quote">I've been trying to cut soda for years. Gutzy made it effortless — the fizz satisfies the craving and my gut health markers have genuinely improved.</p>
+      <div class="tes-author"><div class="tes-av av4">R</div><div><div class="tes-name">Rohan Verma</div><div class="tes-role">Nutritionist, Pune</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TEAM ═══════════════════════════════════════ -->
+<section id="team">
+  <div class="team-bg"></div>
+  <div class="bubbles" id="team-bubbles"></div>
+  <div class="sec-hd reveal" style="position:relative;z-index:1">
+    <p class="sec-label" style="color:rgba(255,255,255,.3)">The Founders</p>
+    <h2 class="sec-title white">THE TEAM<br>BEHIND GUTZY.</h2>
+  </div>
+  <p class="team-sub reveal" style="transition-delay:.1s">Six BBA students from NMIMS (Batch 2023–2026) with experience at HUL, Snackible, FNP, and early-stage VC firms.</p>
+  <div class="team-grid">
+    <div class="tm-card reveal" style="transition-delay:.07s"><div class="tm-av ta1">S</div><h3 class="tm-name">SATVIK BHARTIYA</h3><div class="tm-title">CEO &amp; Co-Founder</div><div class="tm-tag">Strategy &amp; Vision</div><p class="tm-bio">Leads overall strategy, vision, and business development. Brings experience with early-stage consumer companies and venture capital.</p></div>
+    <div class="tm-card reveal" style="transition-delay:.14s"><div class="tm-av ta2">R</div><h3 class="tm-name">ROHIT CHAWLA</h3><div class="tm-title">CTO &amp; Co-Founder</div><div class="tm-tag">Product &amp; R&amp;D</div><p class="tm-bio">Responsible for product formulation, flavour development, and R&amp;D. Balances functional benefits with strong taste profiles.</p></div>
+    <div class="tm-card reveal" style="transition-delay:.21s"><div class="tm-av ta3">Y</div><h3 class="tm-name">YATHARTH BHATIA</h3><div class="tm-title">CFO &amp; Co-Founder</div><div class="tm-tag">Finance &amp; Capital</div><p class="tm-bio">Oversees financial planning, unit economics, and capital strategy. Structured approach to cost management and pricing.</p></div>
+    <div class="tm-card reveal" style="transition-delay:.28s"><div class="tm-av ta4">A</div><h3 class="tm-name">AARAV NAGPAL</h3><div class="tm-title">COO &amp; Co-Founder</div><div class="tm-tag">Operations &amp; Scale</div><p class="tm-bio">Manages operations, supply chain, and execution. Ensures efficiency in production, logistics, and scalability.</p></div>
+    <div class="tm-card reveal" style="transition-delay:.35s"><div class="tm-av ta5">S</div><h3 class="tm-name">SHIVANSH KAMBOJ</h3><div class="tm-title">CMO &amp; Co-Founder</div><div class="tm-tag">Brand &amp; Marketing</div><p class="tm-bio">Leads brand strategy, positioning, and consumer engagement. Building a relatable brand for Gen Z and millennials.</p></div>
+    <div class="tm-card reveal" style="transition-delay:.42s"><div class="tm-av ta6">U</div><h3 class="tm-name">UDITII MARWAH</h3><div class="tm-title">CSO &amp; Co-Founder</div><div class="tm-tag">Sales &amp; Distribution</div><p class="tm-bio">Drives distribution and revenue growth across general trade, quick commerce, and institutional partnerships.</p></div>
+  </div>
+</section>
+
+<!-- ═══ SIGNUP ══════════════════════════════════════ -->
+<section id="signup">
+  <div class="sg-b1"></div><div class="sg-b2"></div><div class="sg-b3"></div>
+  <div class="bubbles" id="sg-bubbles"></div>
+  <div class="sg-content reveal">
+    <p class="sg-label">Stay In The Loop</p>
+    <h2 class="sg-title">JOIN THE<br><span class="grad">GUTZY GANG.</span></h2>
+    <p class="sg-sub">Get early access to launch offers, new flavours, and gut health tips. No spam — just good vibes.</p>
+    <form class="sg-form" onsubmit="handleSub(event)">
+      <input class="sg-input" type="email" placeholder="your@email.com" required id="einput"/>
+      <button type="submit" class="btn-sg">Subscribe →</button>
+    </form>
+    <div class="sg-perks">
+      <div class="sg-perk"><span class="chk">✓</span><span>10% off at launch</span></div>
+      <div class="sg-perk"><span class="chk">✓</span><span>Exclusive flavour drops</span></div>
+      <div class="sg-perk"><span class="chk">✓</span><span>No spam, ever</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ══════════════════════════════════════ -->
+<footer>
+  <div class="ft-grid">
+    <div>
+      <div class="ft-logo">GUTZY</div>
+      <p class="ft-tag">India's boldest prebiotic sparkling drink. Zero sugar, zero compromise. Your gut deserves better.</p>
+      <div class="soc-row">
+        <a href="#" class="soc-btn">📸</a>
+        <a href="#" class="soc-btn">🐦</a>
+        <a href="#" class="soc-btn">▶</a>
+        <a href="#" class="soc-btn">💼</a>
+      </div>
+    </div>
+    <div class="ft-col">
+      <h4>Shop</h4>
+      <ul class="ft-links">
+        <li><a href="#flavours">All Flavours</a></li>
+        <li><a href="#signup">Get Early Access</a></li>
+        <li><a href="#">Gift Packs</a></li>
+      </ul>
+    </div>
+    <div class="ft-col">
+      <h4>Company</h4>
+      <ul class="ft-links">
+        <li><a href="#comparison">Our Story</a></li>
+        <li><a href="#team">Team</a></li>
+        <li><a href="#">Press</a></li>
+        <li><a href="#">Careers</a></li>
+      </ul>
+    </div>
+    <div class="ft-col">
+      <h4>Support</h4>
+      <ul class="ft-links">
+        <li><a href="#">FAQ</a></li>
+        <li><a href="#">Shipping Policy</a></li>
+        <li><a href="#">Returns</a></li>
+        <li><a href="#signup">Contact Us</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="ft-bot">
+    <p class="ft-copy">© 2026 Gutzy Beverages Pvt. Ltd. All rights reserved. Made with ❤️ in India.</p>
+    <div class="ft-legal">
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Use</a>
+      <a href="#">Cookie Policy</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ── TICKER ─────────────────────────────────────── */
+(()=>{
+  const t=document.getElementById('tt');
+  let h='';
+  for(let i=0;i<20;i++) h+=`<span>GUTZY IS HERE</span><span class="bull">✦</span>`;
+  t.innerHTML=h+h;
+  const tk=document.getElementById('ticker');
+  tk.addEventListener('mouseenter',()=>t.style.animationPlayState='paused');
+  tk.addEventListener('mouseleave',()=>t.style.animationPlayState='running');
+})();
+
+/* ── MOBILE MENU ─────────────────────────────────── */
+document.getElementById('hbg').addEventListener('click',()=>document.getElementById('mob').classList.add('open'));
+document.getElementById('cx').addEventListener('click',()=>document.getElementById('mob').classList.remove('open'));
+function cm(){document.getElementById('mob').classList.remove('open')}
+
+/* ── SCROLL PROGRESS ─────────────────────────────── */
+window.addEventListener('scroll',()=>{
+  const d=document.documentElement;
+  document.getElementById('sbar').style.width=(d.scrollTop/(d.scrollHeight-d.clientHeight)*100)+'%';
+},{passive:true});
+
+/* ── REVEAL ──────────────────────────────────────── */
+const io=new IntersectionObserver(e=>{
+  e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('visible');io.unobserve(x.target);}});
+},{threshold:.1});
+document.querySelectorAll('.reveal,.reveal-l,.reveal-r').forEach(el=>io.observe(el));
+
+/* ── TOAST ───────────────────────────────────────── */
+let ttmr;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('tmsg').textContent=msg;
+  t.classList.add('show');
+  clearTimeout(ttmr);
+  ttmr=setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+/* ── FLAVOUR CARD TAP-TO-TOGGLE (mobile) ─────────── */
+document.querySelectorAll('.fl-card').forEach(card=>{
+  card.addEventListener('click', e=>{
+    /* Only activate tap toggle on touch devices */
+    if(window.matchMedia('(hover:none) and (pointer:coarse)').matches){
+      /* If the click was on the overlay itself (e.g. Buy Now button inside), don't toggle */
+      if(e.target.closest('.fl-overlay') && !e.target.closest('.fl-overlay') === card.querySelector('.fl-overlay')) return;
+      card.classList.toggle('overlay-open');
+      /* Close other open cards */
+      document.querySelectorAll('.fl-card.overlay-open').forEach(c=>{
+        if(c!==card) c.classList.remove('overlay-open');
+      });
+    }
+  });
+});
+/* Close overlay when tapping outside */
+document.addEventListener('click', e=>{
+  if(!e.target.closest('.fl-card')){
+    document.querySelectorAll('.fl-card.overlay-open').forEach(c=>c.classList.remove('overlay-open'));
+  }
+});
+
+/* ── SIGNUP ──────────────────────────────────────── */
+function handleSub(e){
+  e.preventDefault();
+  const i=document.getElementById('einput');
+  if(i.value){showToast('Welcome to the Gutzy Gang! 🎉');i.value='';}
+}
+
+/* ── PARALLAX BLOBS ──────────────────────────────── */
+window.addEventListener('scroll',()=>{
+  const y=window.scrollY;
+  const blobs=document.querySelectorAll('.hb');
+  const dirs=[.12,-.09,.1];
+  blobs.forEach((b,i)=>b.style.transform=`translateY(${y*dirs[i]}px)`);
+},{passive:true});
+
+/* ── BUBBLE GENERATOR ────────────────────────────── */
+/*
+  Flavour colours:
+    cola   = rgba(192, 57, 43, ...)
+    lemon  = rgba( 61,255,110, ...)
+    orange = rgba(255,107, 43, ...)
+    gold   = rgba(255,214, 10, ...)
+    white  = rgba(255,255,255, ...)
+*/
+function spawnBubbles(containerId, count, colourSet){
+  const c=document.getElementById(containerId);
+  if(!c) return;
+  const colours=colourSet||['white','white','white','lemon-tint','orange-tint','cola-tint','gold-tint'];
+  for(let i=0;i<count;i++){
+    const b=document.createElement('div');
+    b.className='bub '+colours[Math.floor(Math.random()*colours.length)];
+    const size=6+Math.random()*28;  // 6–34px
+    const duration=6+Math.random()*12; // 6–18s
+    const delay=Math.random()*duration;
+    const left=Math.random()*100;
+    const sway=(Math.random()-.5)*40; // –20 to +20px
+    b.style.cssText=`
+      width:${size}px;height:${size}px;
+      left:${left}%;bottom:${-size}px;
+      --sway:${sway}px;
+      animation-duration:${duration}s;
+      animation-delay:${-delay}s;
+    `;
+    c.appendChild(b);
+  }
+}
+
+/* Hero: heavy bubbles */
+spawnBubbles('hero-bubbles',  30, ['white','white','lemon-tint','lemon-tint','orange-tint','cola-tint','gold-tint']);
+/* Flavours: lighter, flavour-tinted */
+spawnBubbles('flavours-bubbles', 18, ['white','lemon-tint','lemon-tint','orange-tint','cola-tint']);
+/* Lifestyle */
+/* ── LIFESTYLE CAROUSEL ──────────────────────────── */
+(()=>{
+  const slides = Array.from(document.querySelectorAll('.c-slide'));
+  const captions = [
+    { flavour:'Orange Citrus', cls:'orange', title:'Real citrus. Zero compromise.'     },
+    { flavour:'Lemon Lime',    cls:'green',  title:'Gut-friendly from the first sip.'  },
+  ];
+  const capFlavour = document.getElementById('c-cap-flavour');
+  const capTitle   = document.getElementById('c-cap-title');
+  let current = 0;
+  let timer;
+
+  function goTo(n){
+    slides[current].classList.remove('active');
+    current = (n + slides.length) % slides.length;
+    slides[current].classList.add('active');
+    /* Re-trigger Ken Burns */
+    const img = slides[current].querySelector('img');
+    img.style.animation = 'none';
+    img.offsetHeight;
+    img.style.animation = '';
+    /* Update caption */
+    const c = captions[current];
+    capFlavour.textContent = c.flavour;
+    capFlavour.className   = 'c-caption-flavour ' + c.cls;
+    capTitle.textContent   = c.title;
+  }
+
+  function next(){ goTo(current + 1); }
+
+  function start(){ timer = setInterval(next, 2500); }
+  function stop() { clearInterval(timer); }
+
+  /* Auto-play */
+  start();
+
+  /* Click / tap on image to advance */
+  document.getElementById('carousel').addEventListener('click', ()=>{ stop(); next(); start(); });
+
+  /* Swipe support */
+  let tx = 0;
+  const el = document.getElementById('carousel');
+  el.addEventListener('touchstart', e=>{ tx = e.touches[0].clientX; }, {passive:true});
+  el.addEventListener('touchend',   e=>{
+    const dx = e.changedTouches[0].clientX - tx;
+    if(Math.abs(dx) > 40){ stop(); goTo(current + (dx < 0 ? 1 : -1)); start(); }
+  }, {passive:true});
+
+  /* Pause when tab is hidden, resume when visible */
+  document.addEventListener('visibilitychange', ()=>{
+    document.hidden ? stop() : start();
+  });
+})();
+/* Comparison: cola-heavy */
+spawnBubbles('cmp-bubbles',   14, ['white','cola-tint','cola-tint','gold-tint','orange-tint']);
+/* Benefits */
+spawnBubbles('ben-bubbles',   16, ['white','orange-tint','lemon-tint','gold-tint']);
+/* Testimonials */
+spawnBubbles('tes-bubbles',   14, ['white','lemon-tint','orange-tint','cola-tint']);
+/* Team */
+spawnBubbles('team-bubbles',  12, ['white','cola-tint','orange-tint','lemon-tint']);
+/* Signup */
+spawnBubbles('sg-bubbles',    20, ['white','white','orange-tint','lemon-tint','cola-tint','gold-tint']);
+</script>
+</body>
+</html>
