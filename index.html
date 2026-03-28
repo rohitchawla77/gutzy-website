@@ -126,7 +126,7 @@
        2. NAV
     ══════════════════════════════════════════ */
     nav{
-      position:sticky;top:0;z-index:100;padding:0 5vw;height:68px;
+      position:sticky;top:0;z-index:100;padding:0 5vw;height:48px;
       display:flex;align-items:center;justify-content:space-between;
       background:rgba(8,8,8,.88);backdrop-filter:blur(20px);
       border-bottom:1px solid rgba(255,255,255,.07);
@@ -230,7 +230,7 @@
     /* ══════════════════════════════════════════
        4. FLAVOURS
     ══════════════════════════════════════════ */
-    #flavours{padding:3rem 5vw 3.5rem;background:var(--light);position:relative;overflow:hidden}
+    #flavours{padding:1.5rem 5vw 1.5rem;background:var(--light);position:relative;overflow:hidden}
     #flavours::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle,rgba(0,0,0,.05) 1px,transparent 1px);background-size:26px 26px;pointer-events:none}
     /* deco circles */
     .fld{position:absolute;border-radius:50%;pointer-events:none;filter:blur(2px)}
@@ -240,7 +240,7 @@
     /* squiggle */
     .fl-squig{position:absolute;top:2rem;left:50%;transform:translateX(-50%);opacity:.07;pointer-events:none}
 
-    .sec-hd{text-align:center;margin-bottom:2rem;position:relative;z-index:1}
+    .sec-hd{text-align:center;margin-bottom:1rem;position:relative;z-index:1}
     .sec-label{font-size:.72rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--gray);margin-bottom:.8rem}
     .sec-title{font-family:var(--fn-d);font-size:clamp(2.8rem,6.5vw,5.2rem);letter-spacing:.03em;line-height:1;color:var(--dark)}
     .sec-title.white{color:#fff}
@@ -284,16 +284,17 @@
 
     /* ── Can image zone ── */
     .fl-can{
-      display:flex;align-items:flex-end;justify-content:center;
-      height:420px;
-      padding:1rem 0 0;
+      display:flex;align-items:center;justify-content:center;
+      height:min(380px,38vh);
+      padding:0;
+      margin-bottom:-1rem;
       animation:float-c 4s ease-in-out infinite;
       position:relative;z-index:1;flex-shrink:0;
     }
     .fl-can img{
-      height:400px;
+      height:min(460px,45vh);
       width:auto;
-      max-width:95%;
+      max-width:100%;
       object-fit:contain;
       filter:drop-shadow(0 24px 48px rgba(0,0,0,.55));
       transition:transform .45s cubic-bezier(.22,1,.36,1),filter .45s;
@@ -412,7 +413,7 @@
     /* ══════════════════════════════════════════
        5. COMPARISON
     ══════════════════════════════════════════ */
-    #comparison{padding:8rem 5vw;background:var(--cola-dark);position:relative;overflow:hidden}
+    #comparison{padding:4rem 5vw;background:var(--cola-dark);position:relative;overflow:hidden}
     .cmp-d1{position:absolute;width:380px;height:380px;background:rgba(192,57,43,.25);border-radius:50%;top:-80px;right:-60px;pointer-events:none;animation:blob-morph 9s ease-in-out infinite}
     .cmp-d2{position:absolute;width:220px;height:220px;background:rgba(255,214,10,.1);border-radius:50%;bottom:-60px;left:-40px;pointer-events:none}
     .cmp-squig{position:absolute;top:2rem;left:5vw;opacity:.12;pointer-events:none}
@@ -437,7 +438,7 @@
     /* ══════════════════════════════════════════
        6. BENEFITS
     ══════════════════════════════════════════ */
-    #benefits{padding:8rem 5vw;background:#0e0e0e;position:relative;overflow:hidden}
+    #benefits{padding:4rem 5vw;background:#0e0e0e;position:relative;overflow:hidden}
     .ben-bg1{position:absolute;width:480px;height:480px;background:radial-gradient(ellipse,rgba(255,149,0,.12),transparent 70%);border-radius:50%;top:-80px;right:-60px;pointer-events:none;animation:blob-morph 11s ease-in-out infinite}
     .ben-bg2{position:absolute;width:320px;height:320px;background:radial-gradient(ellipse,rgba(61,255,110,.08),transparent 70%);border-radius:50%;bottom:-60px;left:-40px;pointer-events:none;animation:blob-morph 9s ease-in-out infinite reverse}
     .ben-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.8rem;position:relative;z-index:1}
@@ -461,7 +462,7 @@
     /* ══════════════════════════════════════════
        7. TESTIMONIALS
     ══════════════════════════════════════════ */
-    #testimonials{padding:8rem 5vw;background:var(--dark);position:relative;overflow:hidden}
+    #testimonials{padding:4rem 5vw;background:var(--dark);position:relative;overflow:hidden}
     .tes-bg{position:absolute;inset:0;background:linear-gradient(160deg,rgba(192,57,43,.06) 0%,transparent 50%,rgba(61,255,110,.04) 100%);pointer-events:none}
     .tes-d1{position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,107,43,.12),transparent 70%);top:-50px;right:5%;pointer-events:none}
     .tes-d2{position:absolute;width:200px;height:200px;border-radius:50%;background:radial-gradient(ellipse,rgba(61,255,110,.08),transparent 70%);bottom:-40px;left:5%;pointer-events:none}
@@ -491,7 +492,7 @@
     /* ══════════════════════════════════════════
        8. TEAM
     ══════════════════════════════════════════ */
-    #team{padding:8rem 5vw;background:#0a0a0a;position:relative;overflow:hidden}
+    #team{padding:4rem 5vw;background:#0a0a0a;position:relative;overflow:hidden}
     .team-bg{position:absolute;inset:0;
       background:linear-gradient(135deg,rgba(192,57,43,.05) 0%,transparent 40%,rgba(61,255,110,.04) 70%,transparent 100%);
       pointer-events:none}
@@ -509,6 +510,7 @@
     .tm-card:nth-child(6)::before{background:linear-gradient(90deg,var(--lemon),var(--lemon-yel),var(--orange-amb))}
     .tm-card:hover{transform:translateY(-10px);border-color:rgba(255,255,255,.15);box-shadow:0 24px 56px rgba(0,0,0,.3)}
     .tm-av{width:80px;height:80px;border-radius:50%;margin:0 auto 1.2rem;display:flex;align-items:center;justify-content:center;font-family:var(--fn-d);font-size:2rem;color:#111}
+    .tm-av-photo{width:80px;height:80px;border-radius:50%;margin:0 auto 1.2rem;object-fit:cover;object-position:center top;display:block}
     .ta1{background:linear-gradient(135deg,var(--cola),var(--orange))}
     .ta2{background:linear-gradient(135deg,var(--lemon),var(--lemon-yel))}
     .ta3{background:linear-gradient(135deg,var(--orange),var(--orange-amb))}
@@ -523,7 +525,7 @@
     /* ══════════════════════════════════════════
        9. SIGNUP
     ══════════════════════════════════════════ */
-    #signup{padding:8rem 5vw;text-align:center;background:var(--dark);position:relative;overflow:hidden}
+    #signup{padding:4rem 5vw;text-align:center;background:var(--dark);position:relative;overflow:hidden}
     .sg-b1{position:absolute;width:520px;height:520px;background:radial-gradient(ellipse,rgba(192,57,43,.15),transparent 70%);border-radius:50%;top:-100px;left:-80px;pointer-events:none;animation:blob-morph 11s ease-in-out infinite}
     .sg-b2{position:absolute;width:380px;height:380px;background:radial-gradient(ellipse,rgba(255,107,43,.12),transparent 70%);border-radius:50%;bottom:-80px;right:-60px;pointer-events:none;animation:blob-morph 9s ease-in-out infinite reverse}
     .sg-b3{position:absolute;width:260px;height:260px;background:radial-gradient(ellipse,rgba(61,255,110,.08),transparent 70%);border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
@@ -567,12 +569,12 @@
        LIFESTYLE CAROUSEL
     ══════════════════════════════════════════ */
     #lifestyle{
-      padding:5rem 0 4rem;
+      padding:2rem 0 2rem;
       background:var(--dark);
       position:relative;overflow:hidden;
     }
     .ls-hd{
-      text-align:center;margin-bottom:2.8rem;
+      text-align:center;margin-bottom:1.2rem;
       position:relative;z-index:1;
       padding:0 5vw;
     }
@@ -588,7 +590,7 @@
     .carousel{
       position:relative;
       width:100%;
-      height:700px;
+      height:min(600px,68vh);
       overflow:hidden;
       cursor:pointer;
       border-radius:24px;
@@ -972,10 +974,10 @@
   </div>
   <p class="team-sub reveal" style="transition-delay:.1s">Six BBA students from NMIMS (Batch 2023–2026) with experience at HUL, Snackible, FNP, and early-stage VC firms.</p>
   <div class="team-grid">
-    <div class="tm-card reveal" style="transition-delay:.07s"><div class="tm-av ta1">S</div><h3 class="tm-name">SATVIK BHARTIYA</h3><div class="tm-title">CEO &amp; Co-Founder</div><div class="tm-tag">Strategy &amp; Vision</div><p class="tm-bio">Leads overall strategy, vision, and business development. Brings experience with early-stage consumer companies and venture capital.</p></div>
+    <div class="tm-card reveal" style="transition-delay:.07s"><img class="tm-av-photo" src="satvik.jpeg" alt="Satvik Bhartiya" style="object-position:75% 20%;"/><h3 class="tm-name">SATVIK BHARTIYA</h3><div class="tm-title">CEO &amp; Co-Founder</div><div class="tm-tag">Strategy &amp; Vision</div><p class="tm-bio">Leads overall strategy, vision, and business development. Brings experience with early-stage consumer companies and venture capital.</p></div>
     <div class="tm-card reveal" style="transition-delay:.14s"><div class="tm-av ta2">R</div><h3 class="tm-name">ROHIT CHAWLA</h3><div class="tm-title">CTO &amp; Co-Founder</div><div class="tm-tag">Product &amp; R&amp;D</div><p class="tm-bio">Responsible for product formulation, flavour development, and R&amp;D. Balances functional benefits with strong taste profiles.</p></div>
     <div class="tm-card reveal" style="transition-delay:.21s"><div class="tm-av ta3">Y</div><h3 class="tm-name">YATHARTH BHATIA</h3><div class="tm-title">CFO &amp; Co-Founder</div><div class="tm-tag">Finance &amp; Capital</div><p class="tm-bio">Oversees financial planning, unit economics, and capital strategy. Structured approach to cost management and pricing.</p></div>
-    <div class="tm-card reveal" style="transition-delay:.28s"><div class="tm-av ta4">A</div><h3 class="tm-name">AARAV NAGPAL</h3><div class="tm-title">COO &amp; Co-Founder</div><div class="tm-tag">Operations &amp; Scale</div><p class="tm-bio">Manages operations, supply chain, and execution. Ensures efficiency in production, logistics, and scalability.</p></div>
+    <div class="tm-card reveal" style="transition-delay:.28s"><img class="tm-av-photo" src="aarav.png" alt="Aarav Nagpal"/><h3 class="tm-name">AARAV NAGPAL</h3><div class="tm-title">COO &amp; Co-Founder</div><div class="tm-tag">Operations &amp; Scale</div><p class="tm-bio">Manages operations, supply chain, and execution. Ensures efficiency in production, logistics, and scalability.</p></div>
     <div class="tm-card reveal" style="transition-delay:.35s"><div class="tm-av ta5">S</div><h3 class="tm-name">SHIVANSH KAMBOJ</h3><div class="tm-title">CMO &amp; Co-Founder</div><div class="tm-tag">Brand &amp; Marketing</div><p class="tm-bio">Leads brand strategy, positioning, and consumer engagement. Building a relatable brand for Gen Z and millennials.</p></div>
     <div class="tm-card reveal" style="transition-delay:.42s"><div class="tm-av ta6">U</div><h3 class="tm-name">UDITII MARWAH</h3><div class="tm-title">CSO &amp; Co-Founder</div><div class="tm-tag">Sales &amp; Distribution</div><p class="tm-bio">Drives distribution and revenue growth across general trade, quick commerce, and institutional partnerships.</p></div>
   </div>
